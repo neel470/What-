@@ -1,0 +1,100 @@
+package com.example.whatsappclone.activities;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.viewpager2.widget.ViewPager2;
+import com.example.whatsappclone.R;
+import com.example.whatsappclone.adapters.ViewPagerAdapter;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
+
+public class MainActivity extends AppCompatActivity {
+    
+    private Toolbar toolbar;
+    private TabLayout tabLayout;
+    private ViewPager2 viewPager;
+    private FloatingActionButton fab;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        
+        initViews();
+        setupToolbar();
+        setupViewPager();
+        setupClickListeners();
+    }
+
+    private void initViews() {
+        toolbar = findViewById(R.id.toolbar);
+        tabLayout = findViewById(R.id.tabLayout);
+        viewPager = findViewById(R.id.viewPager);
+        fab = findViewById(R.id.fab);
+    }
+
+    private void setupToolbar() {
+        setSupportActionBar(toolbar);
+    }
+
+    private void setupViewPager() {
+        ViewPagerAdapter adapter = new ViewPagerAdapter(this);
+        viewPager.setAdapter(adapter);
+
+        new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
+            switch (position) {
+                case 0:
+                    tab.setText("CHATS");
+                    break;
+                case 1:
+                    tab.setText("STATUS");
+                    break;
+                case 2:
+                    tab.setText("CALLS");
+                    break;
+            }
+        }).attach();
+    }
+
+    private void setupClickListeners() {
+        fab.setOnClickListener(v -> {
+            // Start new chat
+            Intent intent = new Intent(MainActivity.this, ChatActivity.class);
+            intent.putExtra("isNewChat", true);
+            startActivity(intent);
+        });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.main_menu, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+        
+        if (id == R.id.action_profile) {
+            startActivity(new Intent(MainActivity.this, ProfileActivity.class));
+            return true;
+        } else if (id == R.id.action_logout) {
+            logout();
+            return true;
+        }
+        
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void logout() {
+        // Clear user session
+        startActivity(new Intent(MainActivity.this, LoginActivity.class));
+        finish();
+    }
+}
